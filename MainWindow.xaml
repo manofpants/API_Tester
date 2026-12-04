@@ -130,6 +130,150 @@
             <Setter Property="BorderBrush" Value="{DynamicResource ControlBorderBrush}"/>
             <Setter Property="BorderThickness" Value="1"/>
         </Style>
+        <Style x:Key="HistoryToggleStyle" TargetType="ToggleButton">
+            <Setter Property="FontFamily" Value="Segoe MDL2 Assets"/>
+            <Setter Property="FontSize" Value="15"/>
+            <Setter Property="Padding" Value="12,6"/>
+            <Setter Property="MinWidth" Value="40"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Foreground" Value="{DynamicResource PrimaryTextBrush}"/>
+            <Setter Property="Background" Value="{DynamicResource ControlBackgroundBrush}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource ControlBorderBrush}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ToggleButton">
+                        <Border x:Name="Chrome"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="2"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Chrome" Property="Background" Value="{DynamicResource StatusBackgroundBrush}"/>
+                            </Trigger>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="Chrome" Property="Background" Value="{DynamicResource AccentBrush}"/>
+                                <Setter TargetName="Chrome" Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
+                                <Setter Property="Foreground" Value="{DynamicResource AccentTextBrush}"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="HistoryItemStyle" TargetType="ListBoxItem">
+            <Setter Property="Foreground" Value="{DynamicResource PrimaryTextBrush}"/>
+            <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ListBoxItem">
+                        <Border x:Name="ItemBorder"
+                                Background="Transparent"
+                                BorderBrush="{DynamicResource BorderBrushTheme}"
+                                BorderThickness="0,0,0,1"
+                                Padding="8,7">
+                            <ContentPresenter/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="ItemBorder" Property="Background" Value="{DynamicResource StatusBackgroundBrush}"/>
+                            </Trigger>
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter TargetName="ItemBorder" Property="Background" Value="{DynamicResource AccentBrush}"/>
+                                <Setter Property="Foreground" Value="{DynamicResource AccentTextBrush}"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="RequestTabItemStyle" TargetType="ListBoxItem">
+            <Setter Property="Foreground" Value="{DynamicResource SecondaryTextBrush}"/>
+            <Setter Property="Margin" Value="0,0,2,0"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ListBoxItem">
+                        <!-- A folder-style tab: rounded top, flat bottom, sitting on the strip's baseline.
+                             Inactive tabs are recessed; the active tab is raised and joins the baseline. -->
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="*"/>
+                                <RowDefinition Height="1"/>
+                            </Grid.RowDefinitions>
+                            <Border x:Name="TabBorder"
+                                    Grid.Row="0"
+                                    Background="{DynamicResource StatusBackgroundBrush}"
+                                    BorderBrush="{DynamicResource BorderBrushTheme}"
+                                    BorderThickness="1,1,1,0"
+                                    CornerRadius="6,6,0,0"
+                                    Padding="12,7,4,6">
+                                <Grid>
+                                    <Border x:Name="ActiveBar"
+                                            Visibility="Collapsed"
+                                            Height="3"
+                                            VerticalAlignment="Top"
+                                            Margin="-12,-7,-4,0"
+                                            CornerRadius="5,5,0,0"
+                                            Background="{DynamicResource AccentBrush}"/>
+                                    <ContentPresenter VerticalAlignment="Center"/>
+                                </Grid>
+                            </Border>
+                            <!-- Bottom edge: the baseline colour on inactive tabs, the tab colour on the
+                                 active tab so it opens into the page instead of sitting on the line. -->
+                            <Border x:Name="TabBase"
+                                    Grid.Row="1"
+                                    Background="{DynamicResource BorderBrushTheme}"/>
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="TabBorder" Property="Background" Value="{DynamicResource PanelBackgroundBrush}"/>
+                                <Setter Property="Foreground" Value="{DynamicResource PrimaryTextBrush}"/>
+                            </Trigger>
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter TargetName="TabBorder" Property="Background" Value="{DynamicResource SurfaceBackgroundBrush}"/>
+                                <Setter TargetName="TabBase" Property="Background" Value="{DynamicResource SurfaceBackgroundBrush}"/>
+                                <Setter TargetName="ActiveBar" Property="Visibility" Value="Visible"/>
+                                <Setter Property="Foreground" Value="{DynamicResource PrimaryTextBrush}"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="TabCloseButtonStyle" TargetType="Button">
+            <Setter Property="FontFamily" Value="Segoe MDL2 Assets"/>
+            <Setter Property="FontSize" Value="9"/>
+            <Setter Property="FontWeight" Value="Normal"/>
+            <Setter Property="Width" Value="20"/>
+            <Setter Property="Height" Value="20"/>
+            <Setter Property="Margin" Value="6,0,0,0"/>
+            <Setter Property="Padding" Value="0"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Foreground" Value="{Binding Foreground, RelativeSource={RelativeSource AncestorType=ListBoxItem}}"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="CloseChrome"
+                                Background="{TemplateBinding Background}"
+                                CornerRadius="3">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="CloseChrome" Property="Background" Value="#44808080"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
         </ResourceDictionary>
     </Window.Resources>
 
@@ -141,8 +285,20 @@
             <RowDefinition Height="6"/>
             <RowDefinition x:Name="ResponseSectionRow" Height="*" MinHeight="180"/>
         </Grid.RowDefinitions>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*"/>
+            <ColumnDefinition Width="Auto"/>
+        </Grid.ColumnDefinitions>
 
-        <DockPanel Grid.Row="0" Margin="0,0,0,8" LastChildFill="True">
+        <!-- Takes no space; reports the width of the request column (independent of the tabs) so the
+             tab strip knows how much room it has before it must scroll. -->
+        <Border x:Name="TabBarWidthProbe"
+                Grid.Row="0"
+                Height="0"
+                VerticalAlignment="Top"
+                SizeChanged="TabBarWidthProbe_SizeChanged"/>
+        <DockPanel Grid.Row="0" LastChildFill="False">
+        <DockPanel DockPanel.Dock="Top" Margin="0,0,0,8" LastChildFill="False">
             <Button x:Name="SettingsButton"
                     DockPanel.Dock="Right"
                     Style="{StaticResource IconButton}"
@@ -153,7 +309,79 @@
                     Style="{StaticResource UpdateButton}"
                     Content="Check for updates"
                     Click="UpdateButton_Click"/>
-            <TextBlock Style="{StaticResource PanelTitle}" Text="Request" Margin="0"/>
+            <TextBlock DockPanel.Dock="Left"
+                       Style="{StaticResource PanelTitle}"
+                       Text="Request"
+                       Margin="0"/>
+            <Button x:Name="ImportCurlButton"
+                    DockPanel.Dock="Left"
+                    Style="{StaticResource UpdateButton}"
+                    Margin="12,0,0,0"
+                    Content="Import cURL"
+                    ToolTip="Paste a curl command to fill in the request"
+                    Click="ImportCurlButton_Click"/>
+        </DockPanel>
+
+        <!-- Request tabs strip -->
+        <Grid x:Name="TabStripBar" DockPanel.Dock="Top" Margin="0,0,0,10">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+            <!-- Baseline the tabs sit on; the active tab covers it so it reads as open to the page. -->
+            <Border Grid.ColumnSpan="3"
+                    Height="1"
+                    VerticalAlignment="Bottom"
+                    Background="{DynamicResource BorderBrushTheme}"/>
+            <ListBox x:Name="TabStripList"
+                     Grid.Column="0"
+                     VerticalAlignment="Bottom"
+                     BorderThickness="0"
+                     Background="Transparent"
+                     Padding="0"
+                     ItemContainerStyle="{StaticResource RequestTabItemStyle}"
+                     ScrollViewer.HorizontalScrollBarVisibility="Hidden"
+                     ScrollViewer.VerticalScrollBarVisibility="Disabled"
+                     ScrollViewer.CanContentScroll="False"
+                     SelectionMode="Single"
+                     SelectionChanged="TabStripList_SelectionChanged"
+                     PreviewMouseWheel="TabStripList_PreviewMouseWheel"
+                     PreviewMouseUp="TabStripList_PreviewMouseUp">
+                <ListBox.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <StackPanel Orientation="Horizontal"/>
+                    </ItemsPanelTemplate>
+                </ListBox.ItemsPanel>
+                <ListBox.ItemTemplate>
+                    <DataTemplate>
+                        <StackPanel Orientation="Horizontal" ToolTip="{Binding ToolTipText}">
+                            <TextBlock Text="{Binding Title}"
+                                       MaxWidth="220"
+                                       FontSize="12"
+                                       FontWeight="SemiBold"
+                                       TextTrimming="CharacterEllipsis"
+                                       VerticalAlignment="Center"/>
+                            <Button Style="{StaticResource TabCloseButtonStyle}"
+                                    Content="&#xE711;"
+                                    ToolTip="Close tab (Ctrl+W)"
+                                    Click="TabCloseButton_Click"/>
+                        </StackPanel>
+                    </DataTemplate>
+                </ListBox.ItemTemplate>
+            </ListBox>
+            <Button x:Name="NewTabButton"
+                    Grid.Column="1"
+                    Style="{StaticResource IconButton}"
+                    Content="&#xE710;"
+                    Width="28"
+                    Height="28"
+                    FontSize="13"
+                    VerticalAlignment="Center"
+                    Margin="4,0,0,2"
+                    ToolTip="New tab (Ctrl+T)"
+                    Click="NewTabButton_Click"/>
+        </Grid>
         </DockPanel>
 
         <!-- Request bar -->
@@ -187,14 +415,35 @@
                       ToolTip="URL history (last 20)"
                       Text="https://api.example.com/endpoint"/>
 
-            <Button x:Name="SendButton"
-                    Grid.Column="2"
-                    Content="Send"
-                    MinWidth="88"
-                    Click="SendButton_Click"
-                    Background="{DynamicResource AccentBrush}"
-                    Foreground="{DynamicResource AccentTextBrush}"
-                    BorderThickness="0"/>
+            <StackPanel Grid.Column="2" Orientation="Horizontal">
+                <Button x:Name="CancelRequestButton"
+                        Content="Cancel"
+                        MinWidth="88"
+                        Margin="0,0,8,0"
+                        Visibility="Collapsed"
+                        ToolTip="Stop the request (Esc)"
+                        Click="CancelRequestButton_Click"/>
+                <Button x:Name="SendButton"
+                        Content="Send"
+                        MinWidth="88"
+                        Click="SendButton_Click"
+                        Background="{DynamicResource AccentBrush}"
+                        Foreground="{DynamicResource AccentTextBrush}"
+                        BorderThickness="0"/>
+                <Button x:Name="CopyCurlButton"
+                        Content="Copy"
+                        MinWidth="88"
+                        Margin="8,0,0,0"
+                        ToolTip="Copy as cURL"
+                        Click="CopyCurlButton_Click"/>
+                <ToggleButton x:Name="HistoryToggleButton"
+                              Style="{StaticResource HistoryToggleStyle}"
+                              Content="&#xE81C;"
+                              Margin="8,0,0,0"
+                              ToolTip="History"
+                              Checked="HistoryToggleButton_Changed"
+                              Unchecked="HistoryToggleButton_Changed"/>
+            </StackPanel>
         </Grid>
 
         <!-- Request tabs -->
@@ -269,18 +518,109 @@
             </TabItem>
 
             <TabItem Header="Body">
-                <Border Background="{DynamicResource SurfaceBackgroundBrush}">
-                    <avalonedit:TextEditor x:Name="BodyEditor"
-                                           ShowLineNumbers="True"
-                                           WordWrap="True"
-                                           FontFamily="Consolas"
-                                           FontSize="13"
-                                           BorderThickness="0"
-                                           Margin="4"
-                                           Background="Transparent"
-                                           HorizontalScrollBarVisibility="Auto"
-                                           VerticalScrollBarVisibility="Auto"/>
-                </Border>
+                <DockPanel Background="{DynamicResource SurfaceBackgroundBrush}">
+                    <!-- Shown only when Content-Type is application/x-www-form-urlencoded -->
+                    <StackPanel x:Name="BodyModeBar"
+                                DockPanel.Dock="Top"
+                                Orientation="Horizontal"
+                                Margin="8,8,8,0"
+                                Visibility="Collapsed">
+                        <RadioButton x:Name="FormViewRadio"
+                                     Content="Form fields"
+                                     IsChecked="True"
+                                     Margin="0,0,16,0"
+                                     Checked="BodyView_Changed"/>
+                        <RadioButton x:Name="RawViewRadio"
+                                     Content="Raw text"
+                                     Checked="BodyView_Changed"/>
+                        <TextBlock Text="Values are URL-encoded for you."
+                                   Margin="20,0,0,0"
+                                   FontSize="12"
+                                   VerticalAlignment="Center"
+                                   Foreground="{DynamicResource SecondaryTextBrush}"/>
+                    </StackPanel>
+
+                    <Grid>
+                        <DockPanel x:Name="FormBodyPanel" Visibility="Collapsed">
+                            <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" Margin="8">
+                                <Button Content="Add field" Click="AddFormField_Click" Padding="10,4"/>
+                            </StackPanel>
+                            <DataGrid x:Name="FormFieldsGrid"
+                                      Margin="4"
+                                      SelectionMode="Single"
+                                      CanUserAddRows="False"
+                                      CanUserDeleteRows="False"
+                                      RowHeight="28">
+                                <DataGrid.Columns>
+                                    <DataGridCheckBoxColumn Header="" Binding="{Binding Enabled, UpdateSourceTrigger=PropertyChanged}" Width="36">
+                                        <DataGridCheckBoxColumn.ElementStyle>
+                                            <Style TargetType="CheckBox">
+                                                <Setter Property="VerticalAlignment" Value="Center"/>
+                                                <Setter Property="HorizontalAlignment" Value="Center"/>
+                                            </Style>
+                                        </DataGridCheckBoxColumn.ElementStyle>
+                                        <DataGridCheckBoxColumn.EditingElementStyle>
+                                            <Style TargetType="CheckBox">
+                                                <Setter Property="VerticalAlignment" Value="Center"/>
+                                                <Setter Property="HorizontalAlignment" Value="Center"/>
+                                            </Style>
+                                        </DataGridCheckBoxColumn.EditingElementStyle>
+                                    </DataGridCheckBoxColumn>
+                                    <DataGridTextColumn Header="Key" Binding="{Binding Key, UpdateSourceTrigger=PropertyChanged}" Width="*"
+                                                        ElementStyle="{StaticResource HeaderCellText}"
+                                                        EditingElementStyle="{StaticResource HeaderCellTextBox}"/>
+                                    <DataGridTextColumn Header="Value" Binding="{Binding Value, UpdateSourceTrigger=PropertyChanged}" Width="2*"
+                                                        ElementStyle="{StaticResource HeaderCellText}"
+                                                        EditingElementStyle="{StaticResource HeaderCellTextBox}"/>
+                                    <DataGridTemplateColumn Header="" Width="32" CanUserResize="False" CanUserSort="False">
+                                        <DataGridTemplateColumn.CellTemplate>
+                                            <DataTemplate>
+                                                <Button Content="&#xE74D;"
+                                                        FontFamily="Segoe MDL2 Assets"
+                                                        FontSize="12"
+                                                        Width="24"
+                                                        Height="22"
+                                                        Padding="0"
+                                                        BorderThickness="0"
+                                                        Background="Transparent"
+                                                        Cursor="Hand"
+                                                        ToolTip="Delete field"
+                                                        Click="DeleteFormRow_Click"
+                                                        VerticalAlignment="Center"
+                                                        HorizontalAlignment="Center">
+                                                    <Button.Style>
+                                                        <Style TargetType="Button">
+                                                            <Setter Property="Visibility" Value="Hidden"/>
+                                                            <Setter Property="Foreground" Value="White"/>
+                                                            <Style.Triggers>
+                                                                <DataTrigger Binding="{Binding IsSelected, RelativeSource={RelativeSource AncestorType=DataGridRow}}" Value="True">
+                                                                    <Setter Property="Visibility" Value="Visible"/>
+                                                                </DataTrigger>
+                                                            </Style.Triggers>
+                                                        </Style>
+                                                    </Button.Style>
+                                                </Button>
+                                            </DataTemplate>
+                                        </DataGridTemplateColumn.CellTemplate>
+                                    </DataGridTemplateColumn>
+                                </DataGrid.Columns>
+                            </DataGrid>
+                        </DockPanel>
+
+                        <Border x:Name="RawBodyBorder" Background="{DynamicResource SurfaceBackgroundBrush}">
+                            <avalonedit:TextEditor x:Name="BodyEditor"
+                                                   ShowLineNumbers="True"
+                                                   WordWrap="True"
+                                                   FontFamily="Consolas"
+                                                   FontSize="13"
+                                                   BorderThickness="0"
+                                                   Margin="4"
+                                                   Background="Transparent"
+                                                   HorizontalScrollBarVisibility="Auto"
+                                                   VerticalScrollBarVisibility="Auto"/>
+                        </Border>
+                    </Grid>
+                </DockPanel>
             </TabItem>
 
             <TabItem Header="Auth">
@@ -375,5 +715,105 @@
                 </TabItem>
             </TabControl>
         </DockPanel>
+
+        <!-- History panel (toggled by the history button next to Send) -->
+        <Border x:Name="HistoryPanel"
+                Grid.Row="0"
+                Grid.RowSpan="5"
+                Grid.Column="1"
+                Width="320"
+                Margin="12,0,0,0"
+                Visibility="Collapsed"
+                Background="{DynamicResource SurfaceBackgroundBrush}"
+                BorderBrush="{DynamicResource BorderBrushTheme}"
+                BorderThickness="1"
+                CornerRadius="4">
+            <DockPanel Margin="12">
+                <TextBlock DockPanel.Dock="Top"
+                           Style="{StaticResource PanelTitle}"
+                           Text="History"
+                           Margin="0,0,0,2"/>
+                <TextBlock x:Name="HistorySubtitle"
+                           DockPanel.Dock="Top"
+                           FontSize="12"
+                           TextWrapping="Wrap"
+                           Margin="0,0,0,10"
+                           Foreground="{DynamicResource SecondaryTextBrush}"/>
+
+                <Grid DockPanel.Dock="Bottom" Margin="0,10,0,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <Button x:Name="HistoryLoadButton"
+                            Grid.Column="0"
+                            Content="Load"
+                            Padding="6,5"
+                            FontSize="12"
+                            Margin="0,0,6,0"
+                            ToolTip="Open the selected request in a tab"
+                            Click="HistoryLoadButton_Click"/>
+                    <Button x:Name="HistoryRemoveButton"
+                            Grid.Column="1"
+                            Content="Remove"
+                            Padding="6,5"
+                            FontSize="12"
+                            Margin="0,0,6,0"
+                            ToolTip="Remove the selected request (Delete)"
+                            Click="HistoryRemoveButton_Click"/>
+                    <Button x:Name="HistoryClearButton"
+                            Grid.Column="2"
+                            Content="Clear all"
+                            Padding="6,5"
+                            FontSize="12"
+                            Click="HistoryClearButton_Click"/>
+                </Grid>
+
+                <Grid>
+                    <ListBox x:Name="HistoryList"
+                             BorderThickness="0"
+                             Background="Transparent"
+                             ItemContainerStyle="{StaticResource HistoryItemStyle}"
+                             HorizontalContentAlignment="Stretch"
+                             ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                             MouseDoubleClick="HistoryList_MouseDoubleClick"
+                             KeyDown="HistoryList_KeyDown"
+                             SelectionChanged="HistoryList_SelectionChanged">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <StackPanel>
+                                    <DockPanel LastChildFill="True">
+                                        <TextBlock DockPanel.Dock="Left"
+                                                   Text="{Binding Method}"
+                                                   Width="58"
+                                                   FontFamily="Consolas"
+                                                   FontSize="12"
+                                                   FontWeight="Bold"/>
+                                        <TextBlock Text="{Binding Url}"
+                                                   FontFamily="Consolas"
+                                                   FontSize="12"
+                                                   TextTrimming="CharacterEllipsis"/>
+                                    </DockPanel>
+                                    <TextBlock Text="{Binding DetailDisplay}"
+                                               Margin="58,2,0,0"
+                                               FontSize="11"
+                                               Opacity="0.75"
+                                               TextTrimming="CharacterEllipsis"/>
+                                </StackPanel>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+
+                    <TextBlock x:Name="HistoryEmptyText"
+                               Text="No requests yet."
+                               HorizontalAlignment="Center"
+                               VerticalAlignment="Center"
+                               FontSize="13"
+                               Visibility="Collapsed"
+                               Foreground="{DynamicResource SecondaryTextBrush}"/>
+                </Grid>
+            </DockPanel>
+        </Border>
     </Grid>
 </Window>

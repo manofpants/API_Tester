@@ -3,7 +3,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="Settings"
         Width="440"
-        Height="460"
+        Height="640"
         ResizeMode="NoResize"
         WindowStartupLocation="CenterOwner"
         ShowInTaskbar="False"
@@ -40,7 +40,8 @@
                     Click="CloseButton_Click"/>
         </DockPanel>
 
-        <StackPanel>
+        <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="0,0,8,0">
             <TextBlock x:Name="ThemeTitle"
                        Text="Color theme"
                        FontSize="16"
@@ -50,45 +51,93 @@
             <TextBlock x:Name="ThemeHint"
                        Text="Choose a UI theme for the app."
                        FontSize="12"
-                       Margin="0,0,0,14"
+                       Margin="0,0,0,8"
                        Foreground="{DynamicResource SettingsSecondaryText}"/>
 
-            <ScrollViewer VerticalScrollBarVisibility="Auto" MaxHeight="300">
-                <ItemsControl x:Name="ThemeList">
+            <ItemsControl x:Name="ThemeList">
                     <ItemsControl.ItemTemplate>
                         <DataTemplate>
+                            <!-- One compact row per theme: name on the left, colour swatches on the right.
+                                 The longer description is in the tooltip. -->
                             <RadioButton GroupName="ThemeGroup"
-                                         Margin="0,0,0,12"
-                                         Padding="4"
+                                         Margin="0,0,0,4"
+                                         Padding="4,2"
+                                         HorizontalContentAlignment="Stretch"
+                                         VerticalContentAlignment="Center"
+                                         ToolTip="{Binding Description}"
                                          Foreground="{DynamicResource SettingsPrimaryText}"
                                          IsChecked="{Binding IsSelected, Mode=TwoWay}"
                                          Checked="ThemeRadio_Checked"
                                          Tag="{Binding Id}">
-                                <StackPanel>
-                                    <TextBlock Text="{Binding Name}"
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="110"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Grid.Column="0"
+                                               Text="{Binding Name}"
                                                FontWeight="SemiBold"
                                                FontSize="13"
+                                               VerticalAlignment="Center"
                                                Foreground="{DynamicResource SettingsPrimaryText}"/>
-                                    <TextBlock Text="{Binding Description}"
-                                               FontSize="12"
-                                               Margin="0,2,0,0"
-                                               Foreground="{DynamicResource SettingsSecondaryText}"/>
-                                    <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
-                                        <Border Width="22" Height="22" CornerRadius="4" Margin="0,0,6,0"
+                                    <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                                        <Border Width="18" Height="18" CornerRadius="3" Margin="0,0,5,0"
                                                 Background="{Binding Swatch1}" BorderBrush="#88000000" BorderThickness="1"/>
-                                        <Border Width="22" Height="22" CornerRadius="4" Margin="0,0,6,0"
+                                        <Border Width="18" Height="18" CornerRadius="3" Margin="0,0,5,0"
                                                 Background="{Binding Swatch2}" BorderBrush="#88000000" BorderThickness="1"/>
-                                        <Border Width="22" Height="22" CornerRadius="4" Margin="0,0,6,0"
+                                        <Border Width="18" Height="18" CornerRadius="3" Margin="0,0,5,0"
                                                 Background="{Binding Swatch3}" BorderBrush="#88000000" BorderThickness="1"/>
-                                        <Border Width="22" Height="22" CornerRadius="4"
+                                        <Border Width="18" Height="18" CornerRadius="3"
                                                 Background="{Binding Swatch4}" BorderBrush="#88000000" BorderThickness="1"/>
                                     </StackPanel>
-                                </StackPanel>
+                                </Grid>
                             </RadioButton>
                         </DataTemplate>
                     </ItemsControl.ItemTemplate>
-                </ItemsControl>
-            </ScrollViewer>
+            </ItemsControl>
+
+            <TextBlock Text="Keyboard shortcuts"
+                       FontSize="16"
+                       FontWeight="SemiBold"
+                       Margin="0,16,0,6"
+                       Foreground="{DynamicResource SettingsPrimaryText}"/>
+            <TextBlock Text="Shortcuts for working with request tabs and sending requests."
+                       FontSize="12"
+                       TextWrapping="Wrap"
+                       Margin="0,0,0,12"
+                       Foreground="{DynamicResource SettingsSecondaryText}"/>
+
+            <ItemsControl x:Name="ShortcutList">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <Grid Margin="0,0,0,8">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="170"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <Border Grid.Column="0"
+                                    HorizontalAlignment="Left"
+                                    VerticalAlignment="Center"
+                                    BorderBrush="{DynamicResource SettingsSecondaryText}"
+                                    BorderThickness="1"
+                                    CornerRadius="3"
+                                    Padding="7,2">
+                                <TextBlock Text="{Binding Keys}"
+                                           FontFamily="Consolas"
+                                           FontSize="12"
+                                           Foreground="{DynamicResource SettingsPrimaryText}"/>
+                            </Border>
+                            <TextBlock Grid.Column="1"
+                                       Text="{Binding Description}"
+                                       FontSize="12"
+                                       VerticalAlignment="Center"
+                                       TextWrapping="Wrap"
+                                       Foreground="{DynamicResource SettingsPrimaryText}"/>
+                        </Grid>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
         </StackPanel>
+        </ScrollViewer>
     </DockPanel>
 </Window>

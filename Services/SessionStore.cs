@@ -11,6 +11,46 @@ public sealed class SavedHeader
     public string Value { get; set; } = string.Empty;
 }
 
+/// <summary>A complete request as it appears in the editor (used by history and cURL import).</summary>
+public sealed class SavedRequest
+{
+    public string Method { get; set; } = "GET";
+    public string Url { get; set; } = string.Empty;
+    public List<SavedHeader> Headers { get; set; } = new();
+    public string Body { get; set; } = string.Empty;
+    public string AuthMode { get; set; } = "None";
+    public string BearerToken { get; set; } = string.Empty;
+    public string ApiKey { get; set; } = string.Empty;
+    public string ApiSecret { get; set; } = string.Empty;
+    public string ApiKeyLocation { get; set; } = "Header";
+}
+
+/// <summary>One open request tab as saved between runs (responses are not saved).</summary>
+public sealed class SavedTab
+{
+    public SavedRequest Request { get; set; } = new();
+}
+
+public sealed class HistoryEntry
+{
+    public SavedRequest Request { get; set; } = new();
+    public DateTime TimestampUtc { get; set; }
+    public int? StatusCode { get; set; }
+    public string? ReasonPhrase { get; set; }
+    public long ElapsedMilliseconds { get; set; }
+
+    [JsonIgnore] public string Method => Request.Method;
+    [JsonIgnore] public string Url => Request.Url;
+
+    [JsonIgnore]
+    public string StatusDisplay =>
+        StatusCode is { } code ? $"{code} {ReasonPhrase}".Trim() : "Error";
+
+    [JsonIgnore]
+    public string DetailDisplay =>
+        $"{StatusDisplay} · {ElapsedMilliseconds} ms · {TimestampUtc.ToLocalTime():MMM d, h:mm tt}";
+}
+
 public sealed class SavedSession
 {
     public string Method { get; set; } = "GET";
@@ -32,6 +72,12 @@ public sealed class SavedSession
     public double? ResponseSectionHeight { get; set; }
     public string Theme { get; set; } = "ocean";
     public List<string> UrlHistory { get; set; } = new();
+    public List<HistoryEntry> History { get; set; } = new();
+
+    // Open request tabs. The request fields above always mirror the active tab, so a session
+    // saved before tabs existed (Tabs empty) opens as a single tab built from those fields.
+    public List<SavedTab> Tabs { get; set; } = new();
+    public int ActiveTabIndex { get; set; }
 }
 
 public static class SessionStore

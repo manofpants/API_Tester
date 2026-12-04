@@ -9,6 +9,20 @@ namespace ApiTester;
 
 public partial class SettingsWindow : Window
 {
+    private static readonly ShortcutInfo[] Shortcuts =
+    {
+        new("Ctrl + Enter", "Send the request"),
+        new("Esc", "Cancel the request in progress"),
+        new("Ctrl + T", "Open a new tab"),
+        new("Ctrl + W", "Close the current tab"),
+        new("Ctrl + Tab", "Switch to the next tab"),
+        new("Ctrl + Shift + Tab", "Switch to the previous tab"),
+        new("Middle-click a tab", "Close that tab"),
+        new("Enter (History list)", "Open the selected request in a tab"),
+        new("Delete (History list)", "Remove the selected request"),
+        new("Triple-click", "Select all text in a box")
+    };
+
     private readonly ObservableCollection<ThemeOption> _options = new();
     private readonly Action<string> _onThemeSelected;
     private bool _ready;
@@ -35,6 +49,7 @@ public partial class SettingsWindow : Window
         }
 
         ThemeList.ItemsSource = _options;
+        ShortcutList.ItemsSource = Shortcuts;
         _ready = true;
     }
 
@@ -71,6 +86,8 @@ public partial class SettingsWindow : Window
 
     private void CloseButton_Click(object sender, RoutedEventArgs e) => Close();
 }
+
+public sealed record ShortcutInfo(string Keys, string Description);
 
 public sealed class ThemeOption : INotifyPropertyChanged
 {

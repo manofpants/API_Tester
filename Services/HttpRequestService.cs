@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using System.Net;
 using System.Net.Http;
 using System.Net.Http.Headers;
 using System.Text;
@@ -41,11 +42,17 @@ public sealed class ApiResponse
     public IReadOnlyList<(string Key, string Value)> Headers { get; init; } = Array.Empty<(string, string)>();
     public string Body { get; init; } = string.Empty;
     public string? ContentType { get; init; }
+    public bool IsCancelled { get; init; }
 }
 
 public sealed class HttpRequestService : IDisposable
 {
-    private readonly HttpClient _httpClient = new()
+    // Decompression is on so imported commands that carry "Accept-Encoding: gzip, deflate, br"
+    // (common when copied from a browser) still produce a readable response body.
+    private readonly HttpClient _httpClient = new(new HttpClientHandler
+    {
+        AutomaticDecompression = DecompressionMethods.All
+    })
     {
         Timeout = TimeSpan.FromSeconds(100)
     };
@@ -111,6 +118,17 @@ public sealed class HttpRequestService : IDisposable
                 Body = "The request timed out."
             };
         }
+        catch (OperationCanceledException)
+        {
+            // The timeout case is handled above, so this is a user cancellation.
+            return new ApiResponse
+            {
+                IsError = true,
+                IsCancelled = true,
+                StatusText = "Cancelled",
+                Body = "The request was cancelled."
+            };
+        }
         catch (Exception ex)
         {
             return new ApiResponse
@@ -122,12 +140,12 @@ public sealed class HttpRequestService : IDisposable
         }
     }
 
-    private const string ApiKeyHeaderName = "X-API-Key";
-    private const string ApiSecretHeaderName = "X-API-Secret";
+    internal const string ApiKeyHeaderName = "X-API-Key";
+    internal const string ApiSecretHeaderName = "X-API-Secret";
     private const string ApiKeyQueryName = "api_key";
     private const string ApiSecretQueryName = "api_secret";
 
-    private static Uri ApplyApiKeyQuery(Uri uri, ApiRequest request)
+    internal static Uri ApplyApiKeyQuery(Uri uri, ApiRequest request)
     {
         if (request.AuthMode != AuthMode.ApiKey ||
             request.ApiKeyLocation != ApiKeyLocation.Query)
@@ -228,7 +246,7 @@ public sealed class HttpRequestService : IDisposable
         message.Content = content;
     }
 
-    private static bool IsContentHeader(string headerName) =>
+    internal static bool IsContentHeader(string headerName) =>
         headerName.Equals("Content-Type", StringComparison.OrdinalIgnoreCase) ||
         headerName.Equals("Content-Length", StringComparison.OrdinalIgnoreCase) ||
         headerName.Equals("Content-Encoding", StringComparison.OrdinalIgnoreCase) ||
