@@ -1,12 +1,23 @@
 using System.Diagnostics;
 using System.IO;
 using System.IO.Compression;
+using System.Net;
 using System.Net.Http;
 using System.Net.Http.Headers;
 using System.Reflection;
+using System.Text;
 using System.Text.Json;
 
 namespace ApiTester.Services;
+
+public sealed class ReleaseNotesResult
+{
+    public bool Succeeded { get; init; }
+    public string CurrentVersion { get; init; } = string.Empty;
+    public string? Notes { get; init; }
+    public int ReleaseCount { get; init; }
+    public string? ErrorMessage { get; init; }
+}
 
 public sealed class UpdateCheckResult
 {
@@ -18,6 +29,8 @@ public sealed class UpdateCheckResult
     public string? ReleaseUrl { get; init; }
     public string? ReleaseName { get; init; }
     public string? ReleaseNotes { get; init; }
+    // How many releases are included in ReleaseNotes (every one newer than the installed version).
+    public int ReleaseNoteCount { get; init; }
     public string? ErrorMessage { get; init; }
 }
 
@@ -48,59 +61,87 @@ public sealed class UpdateService : IDisposable
         return $"{version.Major}.{version.Minor}.{version.Build}";
     }
 
+    // Every published release, newest first, so a skipped version is still listed.
+    public async Task<ReleaseNotesResult> GetReleaseNotesAsync(CancellationToken cancellationToken = default)
+    {
+        var current = GetCurrentVersion();
+
+        try
+        {
+            var releases = await ListReleasesAsync(cancellationToken);
+            if (releases.Count == 0)
+            {
+                return new ReleaseNotesResult
+                {
+                    Succeeded = false,
+                    CurrentVersion = current,
+                    ErrorMessage = "No published release notes were found."
+                };
+            }
+
+            return new ReleaseNotesResult
+            {
+                Succeeded = true,
+                CurrentVersion = current,
+                Notes = FormatReleaseNotes(releases, headingPerRelease: true),
+                ReleaseCount = releases.Count
+            };
+        }
+        catch (OperationCanceledException)
+        {
+            throw;
+        }
+        catch (Exception ex)
+        {
+            return new ReleaseNotesResult
+            {
+                Succeeded = false,
+                CurrentVersion = current,
+                ErrorMessage = ex.Message
+            };
+        }
+    }
+
     public async Task<UpdateCheckResult> CheckForUpdatesAsync(CancellationToken cancellationToken = default)
     {
         var current = GetCurrentVersion();
 
         try
         {
-            using var response = await _http.GetAsync(
-                $"https://api.github.com/repos/{Owner}/{Repo}/releases/latest",
-                cancellationToken);
-
-            if (!response.IsSuccessStatusCode)
+            var releases = await ListReleasesAsync(cancellationToken);
+            var latest = releases.FirstOrDefault(release => !release.Prerelease);
+            if (latest is null)
             {
                 return new UpdateCheckResult
                 {
                     Succeeded = false,
                     CurrentVersion = current,
-                    ErrorMessage = $"Could not check for updates ({(int)response.StatusCode})."
+                    ErrorMessage = "No published releases were found."
                 };
             }
 
-            await using var stream = await response.Content.ReadAsStreamAsync(cancellationToken);
-            using var doc = await JsonDocument.ParseAsync(stream, cancellationToken: cancellationToken);
-            var root = doc.RootElement;
-
-            var tag = root.GetProperty("tag_name").GetString() ?? string.Empty;
-            var latest = NormalizeVersion(tag);
-            var releaseUrl = root.TryGetProperty("html_url", out var htmlUrl)
-                ? htmlUrl.GetString()
-                : $"https://github.com/{Owner}/{Repo}/releases/latest";
-            var releaseName = root.TryGetProperty("name", out var nameEl) ? nameEl.GetString() : null;
-            var releaseNotes = root.TryGetProperty("body", out var bodyEl) ? bodyEl.GetString() : null;
-
-            var downloadUrl = FindReleaseAssetUrl(root, latest);
-
-            var updateAvailable = IsNewer(latest, current) && !string.IsNullOrWhiteSpace(downloadUrl);
+            // Notes for every stable release newer than the one installed, not only the latest.
+            var sinceInstalled = releases
+                .Where(release => !release.Prerelease && IsNewer(release.Version, current))
+                .ToList();
+            var updateAvailable = IsNewer(latest.Version, current) && !string.IsNullOrWhiteSpace(latest.DownloadUrl);
 
             return new UpdateCheckResult
             {
                 Succeeded = true,
                 UpdateAvailable = updateAvailable,
                 CurrentVersion = current,
-                LatestVersion = latest,
-                DownloadUrl = downloadUrl,
-                ReleaseUrl = releaseUrl,
-                ReleaseName = string.IsNullOrWhiteSpace(releaseName) ? $"API Tester v{latest}" : releaseName,
-                ReleaseNotes = string.IsNullOrWhiteSpace(releaseNotes)
-                    ? "No release notes were provided for this version."
-                    : releaseNotes,
-                ErrorMessage = updateAvailable || !string.IsNullOrWhiteSpace(downloadUrl)
+                LatestVersion = latest.Version,
+                DownloadUrl = latest.DownloadUrl,
+                ReleaseUrl = latest.HtmlUrl ?? $"https://github.com/{Owner}/{Repo}/releases/latest",
+                ReleaseName = string.IsNullOrWhiteSpace(latest.Name) ? $"API Tester v{latest.Version}" : latest.Name,
+                ReleaseNotes = sinceInstalled.Count > 0
+                    ? FormatReleaseNotes(sinceInstalled, headingPerRelease: sinceInstalled.Count > 1)
+                    : latest.Notes,
+                ReleaseNoteCount = sinceInstalled.Count > 0 ? sinceInstalled.Count : 1,
+                ErrorMessage = updateAvailable || !string.IsNullOrWhiteSpace(latest.DownloadUrl)
                     ? null
-                    : string.IsNullOrWhiteSpace(downloadUrl)
-                        ? $"Latest release ({latest}) has no {AssetPrefix}-v{{version}}.zip asset."
-                        : null
+                    : $"Latest release ({latest.Version}) has no {AssetPrefix}-v{{version}}.zip asset."
             };
         }
         catch (OperationCanceledException)
@@ -273,6 +314,104 @@ public sealed class UpdateService : IDisposable
         await using var remote = await response.Content.ReadAsStreamAsync(cancellationToken);
         await using var local = File.Create(destinationPath);
         await remote.CopyToAsync(local, cancellationToken);
+    }
+
+    private sealed record GitHubRelease(
+        string Version,
+        string Name,
+        string Notes,
+        string? HtmlUrl,
+        string? DownloadUrl,
+        bool Prerelease);
+
+    // GitHub returns newest first, 100 per page. Drafts are left out.
+    private async Task<IReadOnlyList<GitHubRelease>> ListReleasesAsync(CancellationToken cancellationToken)
+    {
+        var releases = new List<GitHubRelease>();
+        for (var page = 1; page <= 10; page++)
+        {
+            using var response = await _http.GetAsync(
+                $"https://api.github.com/repos/{Owner}/{Repo}/releases?per_page=100&page={page}",
+                cancellationToken);
+
+            if (response.StatusCode == HttpStatusCode.NotFound)
+                break;
+
+            if (!response.IsSuccessStatusCode)
+                throw new HttpRequestException($"Could not load release notes ({(int)response.StatusCode}).");
+
+            await using var stream = await response.Content.ReadAsStreamAsync(cancellationToken);
+            using var doc = await JsonDocument.ParseAsync(stream, cancellationToken: cancellationToken);
+            if (doc.RootElement.ValueKind != JsonValueKind.Array)
+                break;
+
+            var count = 0;
+            foreach (var item in doc.RootElement.EnumerateArray())
+            {
+                count++;
+                if (item.TryGetProperty("draft", out var draft) && draft.ValueKind == JsonValueKind.True)
+                    continue;
+
+                releases.Add(ParseRelease(item));
+            }
+
+            if (count < 100)
+                break;
+        }
+
+        return releases;
+    }
+
+    private static GitHubRelease ParseRelease(JsonElement root)
+    {
+        var tag = root.TryGetProperty("tag_name", out var tagEl) ? tagEl.GetString() ?? string.Empty : string.Empty;
+        var version = NormalizeVersion(tag);
+        var name = root.TryGetProperty("name", out var nameEl) ? nameEl.GetString() : null;
+        var notes = root.TryGetProperty("body", out var bodyEl) ? bodyEl.GetString() : null;
+        var htmlUrl = root.TryGetProperty("html_url", out var htmlEl) ? htmlEl.GetString() : null;
+        var prerelease = root.TryGetProperty("prerelease", out var preEl) && preEl.ValueKind == JsonValueKind.True;
+
+        return new GitHubRelease(
+            version,
+            string.IsNullOrWhiteSpace(name) ? $"API Tester v{version}" : name,
+            string.IsNullOrWhiteSpace(notes)
+                ? "No release notes were provided for this version."
+                : notes.Trim(),
+            htmlUrl,
+            FindReleaseAssetUrl(root, version),
+            prerelease);
+    }
+
+    // One section per release. A single release keeps its body as-is, since the window title already names it.
+    private static string FormatReleaseNotes(IReadOnlyList<GitHubRelease> releases, bool headingPerRelease)
+    {
+        var sb = new StringBuilder();
+        foreach (var release in releases)
+        {
+            if (sb.Length > 0)
+            {
+                sb.AppendLine();
+                if (headingPerRelease)
+                {
+                    sb.AppendLine("---");
+                    sb.AppendLine();
+                }
+            }
+
+            if (headingPerRelease)
+            {
+                var title = string.IsNullOrWhiteSpace(release.Name) ? $"v{release.Version}" : release.Name.Trim();
+                sb.Append("# ").AppendLine(title);
+                sb.AppendLine();
+            }
+
+            sb.AppendLine(string.IsNullOrWhiteSpace(release.Notes)
+                ? "No release notes were provided for this version."
+                : release.Notes.Trim());
+        }
+
+        var text = sb.ToString().Trim();
+        return text.Length == 0 ? "No release notes were provided." : text;
     }
 
     private static string NormalizeVersion(string tag)

@@ -12,11 +12,16 @@ public partial class UpdateConfirmWindow : Window
         ApplyChrome(theme);
 
         TitleText.Text = update.ReleaseName ?? $"API Tester v{update.LatestVersion}";
-        SubtitleText.Text =
-            $"Version {update.CurrentVersion} → {update.LatestVersion}. Updating will download the new build and restart the app.";
-        NotesText.Text = string.IsNullOrWhiteSpace(update.ReleaseNotes)
-            ? "No release notes were provided for this version."
-            : update.ReleaseNotes.Trim();
+        var span = update.ReleaseNoteCount > 1
+            ? $"Version {update.CurrentVersion} → {update.LatestVersion}. Notes for every version since yours are included."
+            : $"Version {update.CurrentVersion} → {update.LatestVersion}.";
+        SubtitleText.Text = span + " Updating will download the new build and restart the app.";
+        // Release notes are GitHub-flavored Markdown; render them rather than showing raw syntax.
+        NotesViewer.Document = MarkdownRenderer.Render(
+            string.IsNullOrWhiteSpace(update.ReleaseNotes)
+                ? "No release notes were provided for this version."
+                : update.ReleaseNotes.Trim(),
+            theme);
     }
 
     private void ApplyChrome(AppTheme theme)

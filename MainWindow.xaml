@@ -281,9 +281,9 @@
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="Auto"/>
-            <RowDefinition x:Name="RequestSectionRow" Height="*" MinHeight="180"/>
+            <RowDefinition x:Name="RequestSectionRow" Height="*" MinHeight="120"/>
             <RowDefinition Height="6"/>
-            <RowDefinition x:Name="ResponseSectionRow" Height="*" MinHeight="180"/>
+            <RowDefinition x:Name="ResponseSectionRow" Height="*" MinHeight="120"/>
         </Grid.RowDefinitions>
         <Grid.ColumnDefinitions>
             <ColumnDefinition Width="*"/>

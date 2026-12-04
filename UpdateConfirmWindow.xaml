@@ -51,14 +51,12 @@
                     CornerRadius="4"
                     Padding="10"
                     Height="260">
-                <ScrollViewer VerticalScrollBarVisibility="Auto"
-                              HorizontalScrollBarVisibility="Disabled">
-                    <TextBlock x:Name="NotesText"
-                               FontFamily="Consolas"
-                               FontSize="12"
-                               TextWrapping="Wrap"
-                               Foreground="{DynamicResource PrimaryTextBrush}"/>
-                </ScrollViewer>
+                <FlowDocumentScrollViewer x:Name="NotesViewer"
+                                          VerticalScrollBarVisibility="Auto"
+                                          HorizontalScrollBarVisibility="Disabled"
+                                          IsToolBarVisible="False"
+                                          Background="Transparent"
+                                          Foreground="{DynamicResource PrimaryTextBrush}"/>
             </Border>
         </StackPanel>
     </DockPanel>

@@ -38,6 +38,11 @@
                     Foreground="{DynamicResource SettingsAccentText}"
                     BorderThickness="0"
                     Click="CloseButton_Click"/>
+            <Button x:Name="ReleaseNotesButton"
+                    Content="Release notes"
+                    MinWidth="88"
+                    Padding="14,6"
+                    Click="ReleaseNotesButton_Click"/>
         </DockPanel>
 
         <ScrollViewer VerticalScrollBarVisibility="Auto">

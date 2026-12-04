@@ -42,6 +42,11 @@ public partial class MainWindow : Window
         InitializeComponent();
         _baseMinWidth = MinWidth;
         Title = $"API Tester v{UpdateService.GetCurrentVersion()}";
+#if DEBUG
+        // Debug builds are what runs between releases (the published exe is a Release build),
+        // so flag them in the title bar to make it clear this isn't a released version.
+        Title += " (in development - unreleased changes)";
+#endif
         HistoryList.ItemsSource = _history;
         _history.CollectionChanged += (_, _) => RefreshHistoryPanel();
         HeadersGrid.ItemsSource = _headers;
@@ -276,6 +281,9 @@ public partial class MainWindow : Window
             return;
 
         var trimmed = url.Trim();
+        // Editing the history list can drop the ComboBox's selected item, which clears its text.
+        // Keep the text the user has so the request still has its URL.
+        var editorText = UrlBox.Text;
         for (var i = _urlHistory.Count - 1; i >= 0; i--)
         {
             if (string.Equals(_urlHistory[i], trimmed, StringComparison.OrdinalIgnoreCase))
@@ -285,6 +293,9 @@ public partial class MainWindow : Window
         _urlHistory.Insert(0, trimmed);
         while (_urlHistory.Count > MaxUrlHistory)
             _urlHistory.RemoveAt(_urlHistory.Count - 1);
+
+        if (UrlBox.Text != editorText)
+            UrlBox.Text = editorText;
     }
 
     private void SettingsButton_Click(object sender, RoutedEventArgs e)

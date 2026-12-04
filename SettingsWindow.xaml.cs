@@ -25,11 +25,14 @@ public partial class SettingsWindow : Window
 
     private readonly ObservableCollection<ThemeOption> _options = new();
     private readonly Action<string> _onThemeSelected;
+    private AppTheme _theme;
     private bool _ready;
+    private bool _notesBusy;
 
     public SettingsWindow(string currentThemeId, Action<string> onThemeSelected, AppTheme hostTheme)
     {
         _onThemeSelected = onThemeSelected;
+        _theme = hostTheme;
         InitializeComponent();
         ApplyChrome(hostTheme);
 
@@ -63,6 +66,11 @@ public partial class SettingsWindow : Window
 
         Background = theme.WindowBackgroundBrush;
         Foreground = theme.PrimaryTextBrush;
+
+        ReleaseNotesButton.Background = theme.ControlBackgroundBrush;
+        ReleaseNotesButton.Foreground = theme.PrimaryTextBrush;
+        ReleaseNotesButton.BorderBrush = theme.ControlBorderBrush;
+        ReleaseNotesButton.BorderThickness = new Thickness(1);
     }
 
     private void SetBrush(string key, Color color)
@@ -80,8 +88,44 @@ public partial class SettingsWindow : Window
         foreach (var option in _options)
             option.IsSelected = string.Equals(option.Id, id, StringComparison.OrdinalIgnoreCase);
 
+        _theme = AppThemes.GetById(id);
         _onThemeSelected(id);
-        ApplyChrome(AppThemes.GetById(id));
+        ApplyChrome(_theme);
+    }
+
+    private async void ReleaseNotesButton_Click(object sender, RoutedEventArgs e)
+    {
+        if (_notesBusy)
+            return;
+
+        _notesBusy = true;
+        ReleaseNotesButton.IsEnabled = false;
+        ReleaseNotesButton.Content = "Loading…";
+
+        try
+        {
+            using var updates = new UpdateService();
+            var notes = await updates.GetReleaseNotesAsync();
+            if (!notes.Succeeded)
+            {
+                ThemedMessageWindow.Show(
+                    this,
+                    "Release notes",
+                    "Couldn't load release notes",
+                    notes.ErrorMessage ?? "Could not load release notes.",
+                    _theme);
+                return;
+            }
+
+            var window = new ReleaseNotesWindow(notes, _theme) { Owner = this };
+            window.ShowDialog();
+        }
+        finally
+        {
+            _notesBusy = false;
+            ReleaseNotesButton.Content = "Release notes";
+            ReleaseNotesButton.IsEnabled = true;
+        }
     }
 
     private void CloseButton_Click(object sender, RoutedEventArgs e) => Close();
