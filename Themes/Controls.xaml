@@ -79,17 +79,23 @@
             <Setter.Value>
                 <ControlTemplate TargetType="ComboBox">
                     <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="22"/>
+                        </Grid.ColumnDefinitions>
                         <ToggleButton Name="ToggleButton"
+                                      Grid.ColumnSpan="2"
                                       Template="{StaticResource ComboBoxToggleButton}"
                                       Focusable="False"
                                       IsChecked="{Binding Path=IsDropDownOpen, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}"
                                       ClickMode="Press"/>
                         <ContentPresenter Name="ContentSite"
+                                          Grid.Column="0"
                                           IsHitTestVisible="False"
                                           Content="{TemplateBinding SelectionBoxItem}"
                                           ContentTemplate="{TemplateBinding SelectionBoxItemTemplate}"
                                           ContentTemplateSelector="{TemplateBinding ItemTemplateSelector}"
-                                          Margin="8,3,28,3"
+                                          Margin="8,3,4,3"
                                           VerticalAlignment="Center"
                                           HorizontalAlignment="Left">
                             <ContentPresenter.Resources>
@@ -99,18 +105,22 @@
                             </ContentPresenter.Resources>
                         </ContentPresenter>
                         <TextBox x:Name="PART_EditableTextBox"
+                                 Grid.Column="0"
                                  Style="{x:Null}"
-                                 Padding="6,3,28,3"
-                                 Background="{DynamicResource ControlBackgroundBrush}"
+                                 Margin="2,2,0,2"
+                                 Padding="4,1,4,1"
+                                 Background="Transparent"
                                  Foreground="{DynamicResource PrimaryTextBrush}"
                                  CaretBrush="{DynamicResource PrimaryTextBrush}"
                                  BorderThickness="0"
                                  Focusable="True"
-                                 VerticalAlignment="Center"
+                                 VerticalAlignment="Stretch"
+                                 VerticalContentAlignment="Center"
                                  HorizontalAlignment="Stretch"
                                  Visibility="Hidden"
                                  IsReadOnly="{TemplateBinding IsReadOnly}"/>
                         <Popup Name="Popup"
+                               Grid.ColumnSpan="2"
                                Placement="Bottom"
                                IsOpen="{TemplateBinding IsDropDownOpen}"
                                AllowsTransparency="True"
